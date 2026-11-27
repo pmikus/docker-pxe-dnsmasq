@@ -1,0 +1,53 @@
+#cloud-config
+autoinstall:
+  version: 1
+  apt:
+    geoip: true
+    preserve_sources_list: false
+    primary:
+    - arches: [amd64, i386]
+      uri: http://sk.archive.ubuntu.com/ubuntu
+    - arches: [default]
+      uri: http://ports.ubuntu.com/ubuntu-ports
+    sources:
+      docker.list:
+        source: "deb [arch=amd64] https://download.docker.com/linux/ubuntu $RELEASE stable"
+        keyid: "9DC858229FC7DD38854AE2D88D81803C0EBFCD88"
+  identity:
+    hostname: osiris
+    password: $6$Y62lhMGJD8YNzmJn$H4DSqjrwFp5WN3tOvIrF.g/G2duOV76zXHAmaA/RU8jfT8H8sDumLQe/Q.EmI5pjPv7dzgI8j9BQPWes7efBK0
+    realname: osiris
+    username: osiris
+  keyboard:
+    layout: us
+    toggle: null
+    variant: ''
+  late-commands:
+    - curtin in-target --target=/target -- systemctl enable docker
+  locale: en_US.UTF-8
+  packages:
+    - apt-transport-https
+    - autoconf
+    - ca-certificates
+    - docker-ce
+    - docker-ce-cli
+    - python3-all
+    - python3-apt
+    - software-properties-common
+    - unzip
+  refresh-installer:
+    update: no
+  ssh:
+    allow-pw: true
+    authorized-keys: []
+    install-server: true
+  user-data:
+    users:
+      - name: osiris
+        gecos: User
+        shell: /bin/bash
+        lock_passwd: false
+        passwd: $6$Y62lhMGJD8YNzmJn$H4DSqjrwFp5WN3tOvIrF.g/G2duOV76zXHAmaA/RU8jfT8H8sDumLQe/Q.EmI5pjPv7dzgI8j9BQPWes7efBK0
+        ssh_authorized_keys:
+          - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIP6lbZ05YCxUFgUbHmSnmuDlFk0tsi4oNW08EDvCRL9 peter.mikus@icloud.com"
+        groups: [osiris, adm, cdrom, sudo, dip, plugdev, lxd]

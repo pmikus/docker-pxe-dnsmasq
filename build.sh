@@ -1,38 +1,33 @@
-# Copyright (c) 2020 Peter Mikus and/or its affiliates.
-# Licensed under the Apache License, Version 2.0 (the "License");
-# you may not use this file except in compliance with the License.
-# You may obtain a copy of the License at:
-#
-#     http://www.apache.org/licenses/LICENSE-2.0
-#
-# Unless required by applicable law or agreed to in writing, software
-# distributed under the License is distributed on an "AS IS" BASIS,
-# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-# See the License for the specific language governing permissions and
-# limitations under the License.
-
-set -xuo pipefail
+#!/bin/bash
 
 # Clean.
-docker rm --force pxe-dnsmasq
-docker rmi pxe-dnsmasq
+docker container rm --force pxe-dnsmasq
+docker image rm pxe-dnsmasq
+docker container rm --force pxe-nginx
+docker image rm pxe-nginx
 
 # Build.
 docker build \
     --network host \
-    --build-arg HTTP_PROXY="$http_proxy" \
-    --build-arg HTTPS_PROXY="$http_proxy" \
-    --build-arg NO_PROXY="$no_proxy" \
-    --build-arg http_proxy="$http_proxy" \
-    --build-arg https_proxy="$http_proxy" \
-    --build-arg no_proxy="$no_proxy" \
-    --tag pxe-dnsmasq .
+    --tag pxe-dnsmasq docker-dnsmasq/.
+
+docker build \
+    --tag pxe-nginx docker-nginx/.
 
 # Run.
 docker run \
     --rm \
+    --detach \
+    --publish 8081:80 \
+    --name pxe-nginx \
+    pxe-nginx
+
+docker run \
+    --rm \
+    --detach \
+    --net host \
     --name pxe-dnsmasq \
     --env "E_INT=$(ip -o -4 route show to default | awk '{print $5}')" \
     --env "E_ADD=$(hostname -I | awk '{print $1}')" \
     --cap-add NET_ADMIN \
-    --net host pxe-dnsmasq
+    pxe-dnsmasq

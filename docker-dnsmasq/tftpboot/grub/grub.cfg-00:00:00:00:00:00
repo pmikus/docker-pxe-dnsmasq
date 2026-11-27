@@ -1,0 +1,4 @@
+menuentry "Install osiris" {
+    linux    /casper/ubuntu-resolute-amd64/vmlinuz ip=::::::dhcp url=https://releases.ubuntu.com/releases/resolute/ubuntu-26.04.1-desktop-amd64.iso ---
+    initrd   /casper/ubuntu-resolute-amd64/initrd
+}
