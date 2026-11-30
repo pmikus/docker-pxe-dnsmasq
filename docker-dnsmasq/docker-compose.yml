@@ -1,0 +1,16 @@
+services:
+  dnsmasq:
+    build: .
+    cap_add:
+      # Required if you are using dnsmasq as your DHCP server, else not needed
+      - NET_ADMIN
+      - NET_RAW
+    cpus: 0.5
+    container_name: pxe-dnsmasq
+    environment:
+      E_INT: eth1
+      E_ADD: "192.168.64.10"
+    mem_limit: 64m
+    network_mode: host
+    platform: linux/amd64
+    restart: unless-stopped
